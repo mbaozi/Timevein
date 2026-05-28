@@ -657,13 +657,16 @@ function parseConfig(text){
 async function loadText(){
   var ld=document.getElementById('loading')
   try{
-    var r=await fetch('timevein.md?_t='+Date.now())
-    if(!r.ok)throw new Error('HTTP '+r.status)
-    var txt=await r.text()
-    return txt
+    var urls=['timevein.md','timevein-example.md']
+    for(var i=0;i<urls.length;i++){
+      var r=await fetch(urls[i]+'?_t='+Date.now())
+      if(r.ok)return await r.text()
+      if(i<urls.length-1&&r.status!==404)throw new Error('HTTP '+r.status)
+    }
+    throw new Error('找不到 '+urls.join(' 或 '))
   }catch(e){
     if(window.location.protocol==='file:'){
-      ld.innerHTML='无法直接加载 timevein.md<div class="hint">请使用静态服务器运行：<br><br><code>python -m http.server 8080</code><br><br>然后浏览器访问 <code>http://localhost:8080</code></div>'
+      ld.innerHTML='无法直接加载数据文件<div class="hint">请使用静态服务器运行：<br><br><code>python -m http.server 8080</code><br><br>然后浏览器访问 <code>http://localhost:8080</code></div>'
     }else{
       ld.innerHTML='加载失败：'+e.message
     }

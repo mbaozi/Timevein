@@ -4,7 +4,7 @@
 
 ## 🚀 如何使用
 
-编辑 `timevein.md` 文件，然后启动一个静态服务器来查看效果。
+编辑 `timevein.md` 文件（如不存在则自动读取 `timevein-example.md`），然后启动一个静态服务器来查看效果。
 
 **方式一：Python**
 ```bash
@@ -50,7 +50,7 @@ npx http-server -p 8080
 @config expandDelay = 2000    # 展开延迟（毫秒，默认1500）
 ```
 
-示例：详见项目中的 [`timevein.md`](timevein.md) 文件。
+示例：详见项目中的 [`timevein-example.md`](timevein-example.md)。
 
 ## ✨ 主要功能
 
@@ -71,7 +71,8 @@ npx http-server -p 8080
 
 ## 📄 文件说明
 
-- `timevein.md`：您编辑的唯一数据文件
+- `timevein.md`：您编辑的数据文件（优先加载）
+- `timevein-example.md`：示例数据文件（`timevein.md` 不存在时自动使用）
 - `index.html`：主页面
 - `style.css`：样式和动画
 - `script.js`：核心逻辑
