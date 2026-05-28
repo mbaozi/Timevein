@@ -1,0 +1,17 @@
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系统
+.DS_Store
+Thumbs.db
+*.log
+
+# AI 助手指令
+AGENTS.md
+
+# 环境
+.env
+.env.local
