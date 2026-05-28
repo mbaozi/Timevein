@@ -729,9 +729,11 @@ async function init(){
         if(lw){lw.style.transition=''}
       })
       document.getElementById('loading').classList.add('hide')
+      var l2c=_nds.filter(function(n){return n.level===2}).every(function(n){return n.collapsed})
+      var l3c=_nds.filter(function(n){return n.level===3}).every(function(n){return n.collapsed})
       setBtnText('toggle-all',true)
-      setBtnText('toggle-l2',true)
-      setBtnText('toggle-l3',true)
+      setBtnText('toggle-l2',l2c)
+      setBtnText('toggle-l3',l3c)
     }else{
       document.getElementById('no-transition').remove()
       document.getElementById('loading').classList.add('hide')

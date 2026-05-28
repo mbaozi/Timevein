@@ -12,6 +12,9 @@ Thumbs.db
 # AI 助手指令
 AGENTS.md
 
+# 用户数据
+timevein.md
+
 # 环境
 .env
 .env.local
