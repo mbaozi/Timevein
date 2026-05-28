@@ -36,6 +36,20 @@ npx http-server -p 8080
 - 事件按时间从旧到新排列（文件顺序即为时间顺序）
 - 根节点（#）仅有一个，作为时间线的起点
 
+### 启动配置
+
+在根节点下方通过 `@config` 指令配置初始展开行为：
+
+```markdown
+# Timevein · 时脉
+@config autoExpand = root     # 仅展开主轴（默认）
+@config autoExpand = l2       # 展开到二级节点
+@config autoExpand = l3       # 展开到三级节点
+@config autoExpand = all      # 全部展开
+@config autoExpand = off      # 不自动展开，保持全收起
+@config expandDelay = 2000    # 展开延迟（毫秒，默认1500）
+```
+
 示例：详见项目中的 [`timevein.md`](timevein.md) 文件。
 
 ## ✨ 主要功能

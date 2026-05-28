@@ -638,6 +638,22 @@ function scrollHL(){
   })
 }
 
+function parseConfig(text){
+  var cfg={autoExpand:'root',expandDelay:1500}
+  text.split('\n').forEach(function(line){
+    var t=line.trim()
+    var m=t.match(/^@config\s+(\S+)\s*=\s*(\S+)/)
+    if(!m)return
+    var key=m[1],val=m[2]
+    if(key==='autoExpand'){
+      if(['root','l2','l3','all','off'].indexOf(val)>=0)cfg.autoExpand=val
+    }else if(key==='expandDelay'){
+      var n=parseInt(val,10);if(!isNaN(n)&&n>0)cfg.expandDelay=n
+    }
+  })
+  return cfg
+}
+
 async function loadText(){
   var ld=document.getElementById('loading')
   try{
@@ -659,13 +675,21 @@ async function init(){
   try{
     var txt=await loadText()
     if(!txt.trim())throw new Error('data.md 为空')
+    var cfg=parseConfig(txt)
+    txt=txt.split('\n').filter(function(l){return !l.trim().match(/^@config\s+\S+\s*=/)}).join('\n')
     _root=parse(txt)
     _h=coords(_root)
     _nds=vNodes(_root)
     _sm=sideMap(_nds)
     computeExtents()
     colors(_root)
-    _nds.forEach(function(n){if(n.level===2||n.level===3)n.collapsed=true})
+    if(cfg.autoExpand==='all'||cfg.autoExpand==='l3'){
+      _nds.forEach(function(n){if(n.level>=2)n.collapsed=false})
+    }else if(cfg.autoExpand==='l2'){
+      _nds.forEach(function(n){if(n.level===2)n.collapsed=false;else if(n.level>=3)n.collapsed=true})
+    }else{
+      _nds.forEach(function(n){if(n.level>=2)n.collapsed=true})
+    }
     getLayout()
     var _st=document.createElement('style')
     _st.id='no-transition'
@@ -673,37 +697,45 @@ async function init(){
     document.head.appendChild(_st)
     reflow()
     var root=_root.children[0]
-    root.collapsed=true
-    ;(function w(n){n.children.forEach(function(c){document.querySelectorAll('[data-nid="'+c.id+'"]').forEach(function(el){el.classList.add('root-hidden')});w(c)})})(root)
-    var ax=document.querySelector('.axis-line');if(ax)ax.classList.add('root-hidden')
-    document.querySelectorAll('.now-group').forEach(function(el){el.classList.add('root-hidden')})
     _app=document.getElementById('app')
-    var nsb=_app.style.scrollBehavior
-    _app.style.scrollBehavior='auto'
-    _app.scrollTo(0,_app.scrollHeight)
-    _app.style.scrollBehavior=nsb
-    var svg=document.getElementById('svg-layer')
-    var hh=parseFloat(svg.getAttribute('viewBox').split(' ')[3])
-    var cy=hh-L.startY
-    var rb=svg.getBoundingClientRect()
-    var off=Math.round((window.innerHeight/2)-(rb.top+cy))
-    var tr='translateY('+off+'px) scale(1.6)'
-    document.querySelectorAll('.dot[data-nid="'+root.id+'"],.dot-glow[data-nid="'+root.id+'"]').forEach(function(el){
-      el.style.transformOrigin=AX+'px '+cy+'px';el.style.transform=tr
-    })
-    var lw=document.getElementById('root-label-wrap')
-    if(lw){lw.style.transformOrigin=AX+'px '+cy+'px';lw.style.transform=tr}
-    document.querySelectorAll('.dot[data-nid="'+root.id+'"],.dot-glow[data-nid="'+root.id+'"]').forEach(function(el){el.style.transition='none'})
-    if(lw){lw.style.transition='none'}
-    document.getElementById('no-transition').remove()
-    requestAnimationFrame(function(){
-      document.querySelectorAll('.dot[data-nid="'+root.id+'"],.dot-glow[data-nid="'+root.id+'"]').forEach(function(el){el.style.transition=''})
-      if(lw){lw.style.transition=''}
-    })
-    document.getElementById('loading').classList.add('hide')
-    setBtnText('toggle-all',true)
-    setBtnText('toggle-l2',true)
-    setBtnText('toggle-l3',true)
+    if(cfg.autoExpand!=='all'){
+      root.collapsed=true
+      ;(function w(n){n.children.forEach(function(c){document.querySelectorAll('[data-nid="'+c.id+'"]').forEach(function(el){el.classList.add('root-hidden')});w(c)})})(root)
+      var ax=document.querySelector('.axis-line');if(ax)ax.classList.add('root-hidden')
+      document.querySelectorAll('.now-group').forEach(function(el){el.classList.add('root-hidden')})
+      var nsb=_app.style.scrollBehavior
+      _app.style.scrollBehavior='auto'
+      _app.scrollTo(0,_app.scrollHeight)
+      _app.style.scrollBehavior=nsb
+      var svg=document.getElementById('svg-layer')
+      var hh=parseFloat(svg.getAttribute('viewBox').split(' ')[3])
+      var cy=hh-L.startY
+      var rb=svg.getBoundingClientRect()
+      var off=Math.round((window.innerHeight/2)-(rb.top+cy))
+      var tr='translateY('+off+'px) scale(1.6)'
+      document.querySelectorAll('.dot[data-nid="'+root.id+'"],.dot-glow[data-nid="'+root.id+'"]').forEach(function(el){
+        el.style.transformOrigin=AX+'px '+cy+'px';el.style.transform=tr
+      })
+      var lw=document.getElementById('root-label-wrap')
+      if(lw){lw.style.transformOrigin=AX+'px '+cy+'px';lw.style.transform=tr}
+      document.querySelectorAll('.dot[data-nid="'+root.id+'"],.dot-glow[data-nid="'+root.id+'"]').forEach(function(el){el.style.transition='none'})
+      if(lw){lw.style.transition='none'}
+      document.getElementById('no-transition').remove()
+      requestAnimationFrame(function(){
+        document.querySelectorAll('.dot[data-nid="'+root.id+'"],.dot-glow[data-nid="'+root.id+'"]').forEach(function(el){el.style.transition=''})
+        if(lw){lw.style.transition=''}
+      })
+      document.getElementById('loading').classList.add('hide')
+      setBtnText('toggle-all',true)
+      setBtnText('toggle-l2',true)
+      setBtnText('toggle-l3',true)
+    }else{
+      document.getElementById('no-transition').remove()
+      document.getElementById('loading').classList.add('hide')
+      setBtnText('toggle-all',false)
+      setBtnText('toggle-l2',false)
+      setBtnText('toggle-l3',false)
+    }
     scrollHL()
     var tip=document.createElement('div')
     tip.id='tooltip';document.body.appendChild(tip)
@@ -791,7 +823,9 @@ async function init(){
     })
     var rt=null
     window.addEventListener('resize',function(){if(rt)clearTimeout(rt);rt=setTimeout(function(){if(!_nds[0]||!_nds[0].collapsed)reflow()},200)})
-    setTimeout(function(){toggleCollapse(root.id)},1500)
+    if(cfg.autoExpand!=='off'&&cfg.autoExpand!=='all'){
+      setTimeout(function(){toggleCollapse(root.id)},cfg.expandDelay)
+    }
   }catch(e){
     if(window.location.protocol!=='file:')console.error(e)
   }

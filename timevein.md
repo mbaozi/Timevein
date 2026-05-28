@@ -1,4 +1,6 @@
 # Timevein · 时脉
+@config autoExpand = l2
+@config expandDelay = 2000
 
 ## 2026.05.20 · 项目启动
 确定了时间线可视化的核心需求，初始化项目结构和开发环境。
@@ -35,3 +37,8 @@
 
 ### 2026.05.28 · 修复与发布
 修复了多级收起坐标计算错误和曲线交叉问题，正式发布。
+
+### 2026.05.28 · 添加 @config 指令
+实现了通过 `@config` 指令在 data.md 中配置初始展开行为：
+- `autoExpand`: 控制初始展开层级（root/l2/l3/all/off）
+- `expandDelay`: 自定义展开延迟（默认1500ms）
